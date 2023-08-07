@@ -1,0 +1,45 @@
+v 4
+file / "/home/xubuntu/intelFPGA_lite/22.1std/quartus/eda/sim_lib/./sgate.vhd" "209da57d33c4a1cf9a5dc31615b50250b4a0e221" "20230512112713.754":
+  entity oper_add at 17( 920) + 0 on 97;
+  architecture sim_arch of oper_add at 41( 1389) + 0 on 98;
+  entity oper_addsub at 114( 3723) + 0 on 99;
+  architecture sim_arch of oper_addsub at 137( 4181) + 0 on 100;
+  entity mux21 at 211( 6402) + 0 on 101;
+  architecture sim_arch of mux21 at 225( 6596) + 0 on 102;
+  entity io_buf_tri at 237( 6894) + 0 on 103;
+  architecture sim_arch of io_buf_tri at 250( 7065) + 0 on 104;
+  entity io_buf_opdrn at 261( 7356) + 0 on 105;
+  architecture sim_arch of io_buf_opdrn at 273( 7510) + 0 on 106;
+  entity tri_bus at 287( 7807) + 0 on 107;
+  architecture sim_arch of tri_bus at 305( 8101) + 0 on 108;
+  entity oper_mult at 333( 8944) + 0 on 109;
+  architecture sim_arch of oper_mult at 355( 9372) + 0 on 110;
+  entity oper_div at 412( 11064) + 0 on 111;
+  architecture sim_arch of oper_div at 436( 11501) + 0 on 112;
+  entity oper_mod at 501( 13306) + 0 on 113;
+  architecture sim_arch of oper_mod at 523( 13696) + 0 on 114;
+  entity oper_left_shift at 586( 15493) + 0 on 115;
+  architecture sim_arch of oper_left_shift at 608( 15978) + 0 on 116;
+  entity oper_right_shift at 666( 17822) + 0 on 117;
+  architecture sim_arch of oper_right_shift at 688( 18302) + 0 on 118;
+  entity oper_rotate_left at 754( 20213) + 0 on 119;
+  architecture sim_arch of oper_rotate_left at 776( 20640) + 0 on 120;
+  entity oper_rotate_right at 832( 22152) + 0 on 121;
+  architecture sim_arch of oper_rotate_right at 855( 22594) + 0 on 122;
+  entity oper_less_than at 911( 24106) + 0 on 123;
+  architecture sim_arch of oper_less_than at 932( 24483) + 0 on 124;
+  entity oper_mux at 995( 26084) + 0 on 125;
+  architecture sim_arch of oper_mux at 1016( 26416) + 0 on 126;
+  entity oper_selector at 1044( 27125) + 0 on 127;
+  architecture sim_arch of oper_selector at 1062( 27425) + 0 on 128;
+  entity oper_prio_selector at 1098( 28334) + 0 on 129;
+  architecture sim_arch of oper_prio_selector at 1119( 28719) + 0 on 130;
+  entity oper_decoder at 1131( 29073) + 0 on 131;
+  architecture sim_arch of oper_decoder at 1149( 29365) + 0 on 132;
+  entity oper_bus_mux at 1183( 30352) + 0 on 133;
+  architecture sim_arch of oper_bus_mux at 1204( 30710) + 0 on 134;
+  entity oper_latch at 1243( 31776) + 0 on 135;
+  architecture sim_arch of oper_latch at 1257( 32030) + 0 on 136;
+file / "/home/xubuntu/intelFPGA_lite/22.1std/quartus/eda/sim_lib/./sgate_pack.vhd" "47f131baaa59d6f662fd4ef3f20417ff651eb440" "20230512112713.737":
+  package sgate_pack at 17( 920) + 0 on 95 body;
+  package body sgate_pack at 317( 6479) + 0 on 96;
