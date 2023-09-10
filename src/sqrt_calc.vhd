@@ -11,39 +11,39 @@ use altera_mf.all;
 entity sqrt_calc is
   port
     (
-      i_reset        : in  std_ulogic;
-      i_clock        : in  std_ulogic;
+      i_reset        : in  std_logic;
+      i_clock        : in  std_logic;
       -- input stream
-      i_input   : in  std_ulogic_vector (15 downto 0);
-      i_input_valid  : in  std_ulogic;
-      o_input_ready  : out std_ulogic;
+      i_input   : in  std_logic_vector (15 downto 0);
+      i_input_valid  : in  std_logic;
+      o_input_ready  : out std_logic;
       -- output stream
-      o_output  : out std_ulogic_vector (15 downto 0);
-      o_output_valid : out std_ulogic;
-      i_output_ready : in  std_ulogic
+      o_output  : out std_logic_vector (15 downto 0);
+      o_output_valid : out std_logic;
+      i_output_ready : in  std_logic
       );
 end sqrt_calc;
 
 
 architecture rtl of sqrt_calc is
 
-  signal s_index : u_unsigned(8 downto 0);
+  signal s_index : unsigned(8 downto 0);
 
-  signal s_lower_bound : u_unsigned(15 downto 0); -- integer (only needed for debugging)
-  signal s_upper_bound : u_unsigned(15 downto 0); -- integer (only needed for debugging)
-  signal s_pos : u_unsigned(6 downto 0); -- integer
+  signal s_lower_bound : unsigned(15 downto 0); -- integer (only needed for debugging)
+  signal s_upper_bound : unsigned(15 downto 0); -- integer (only needed for debugging)
+  signal s_pos : unsigned(6 downto 0); -- integer
 
   signal s_lower_sqrt : std_logic_vector(15 downto 0); -- fixed point
   signal s_upper_sqrt : std_logic_vector(15 downto 0); -- fixed point
-  signal s_root_diff : u_unsigned(15 downto 0); -- fixed point
+  signal s_root_diff : unsigned(15 downto 0); -- fixed point
 
-  signal s_root_pos : u_unsigned(22 downto 0); -- fixed point (15.8)
-  signal s_root_pos_rel : u_unsigned(15 downto 0); -- fixed point
+  signal s_root_pos : unsigned(22 downto 0); -- fixed point (15.8)
+  signal s_root_pos_rel : unsigned(15 downto 0); -- fixed point
 
 begin
 
   -- Calculate index to be used in table and look up sqrt approximation.
-  s_index <= u_unsigned(i_input(15 downto 7));
+  s_index <= unsigned(i_input(15 downto 7));
 
   sqrt_table_inst : entity design.sqrt_table
   PORT MAP (
@@ -68,9 +68,9 @@ begin
     elsif rising_edge(i_clock) then
       if i_input_valid = '1' then
         -- Transfer pos to next cycle
-        s_lower_bound <= u_unsigned(i_input and "1111111110000000");
-        s_upper_bound <= u_unsigned(i_input and "1111111110000000") + "10000000";
-        s_pos <= u_unsigned(i_input(6 downto 0));
+        s_lower_bound <= unsigned(i_input and "1111111110000000");
+        s_upper_bound <= unsigned(i_input and "1111111110000000") + "10000000";
+        s_pos <= unsigned(i_input(6 downto 0));
       end if;
 
       -- Output is valid on next iteration after input. (We need one iteration for computation.)

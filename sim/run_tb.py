@@ -17,6 +17,8 @@ vu.add_external_library('altera_mf', tb_path / 'altera')
 # add design sources
 design = vu.add_library("design")
 design.add_source_files(tb_path / ".." / "src" / "*.vhd")
+design.add_source_files(tb_path / ".." / "src" / "sqrt_table" / "*.vhd")
+design.add_source_files(tb_path / ".." / "src" / "pll" / "*.vhd")
 
 
 # add testbench source
