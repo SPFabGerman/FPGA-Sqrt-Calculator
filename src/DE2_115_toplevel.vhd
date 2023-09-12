@@ -1,3 +1,4 @@
+-- vhdl-linter-disable type-resolved
 library ieee;
 use ieee.std_logic_1164.all;
 
@@ -11,7 +12,7 @@ entity DE2_115_toplevel is
   port(
     i_CLOCK_50 : in std_logic;
 
-    o_LEDG : out std_logic_vector(8 downto 0);
+    o_LEDG : out std_logic_vector(8 downto 0);  -- vhdl-linter-disable-line unused
     o_LEDR : out std_logic_vector(17 downto 0);
 
     -- Switches & Keys

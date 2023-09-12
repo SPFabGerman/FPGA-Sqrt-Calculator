@@ -1,3 +1,4 @@
+-- vhdl-linter-disable type-resolved
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -14,11 +15,11 @@ entity sqrt_calc is
       i_reset        : in  std_logic;
       i_clock        : in  std_logic;
       -- input stream
-      i_input   : in  std_logic_vector (15 downto 0);
+      i_input        : in  std_logic_vector (15 downto 0);
       i_input_valid  : in  std_logic;
       o_input_ready  : out std_logic;
       -- output stream
-      o_output  : out std_logic_vector (15 downto 0);
+      o_output       : out std_logic_vector (15 downto 0);
       o_output_valid : out std_logic;
       i_output_ready : in  std_logic
       );
@@ -29,16 +30,16 @@ architecture rtl of sqrt_calc is
 
   signal s_index : unsigned(8 downto 0);
 
-  signal s_lower_bound : unsigned(15 downto 0); -- integer (only needed for debugging)
-  signal s_upper_bound : unsigned(15 downto 0); -- integer (only needed for debugging)
-  signal s_pos : unsigned(6 downto 0); -- integer
+  signal s_lower_bound : unsigned(15 downto 0);  -- integer (only needed for debugging)  -- vhdl-linter-disable-line unused
+  signal s_upper_bound : unsigned(15 downto 0);  -- integer (only needed for debugging)  -- vhdl-linter-disable-line unused
+  signal s_pos         : unsigned(6 downto 0);   -- integer
 
-  signal s_lower_sqrt : std_logic_vector(15 downto 0); -- fixed point
-  signal s_upper_sqrt : std_logic_vector(15 downto 0); -- fixed point
-  signal s_root_diff : unsigned(15 downto 0); -- fixed point
+  signal s_lower_sqrt : std_logic_vector(15 downto 0);  -- fixed point
+  signal s_upper_sqrt : std_logic_vector(15 downto 0);  -- fixed point
+  signal s_root_diff  : unsigned(15 downto 0);          -- fixed point
 
-  signal s_root_pos : unsigned(22 downto 0); -- fixed point (15.8)
-  signal s_root_pos_rel : unsigned(15 downto 0); -- fixed point
+  signal s_root_pos     : unsigned(22 downto 0);  -- fixed point (15.8)
+  signal s_root_pos_rel : unsigned(15 downto 0);  -- fixed point
 
 begin
 
@@ -46,31 +47,31 @@ begin
   s_index <= unsigned(i_input(15 downto 7));
 
   sqrt_table_inst : entity design.sqrt_table
-  PORT MAP (
-		address_a	 => std_logic_vector(s_index),
-		address_b	 => std_logic_vector(s_index+1),
-		clock	 => i_clock,
-		data_a	 => (others => '0'),
-		data_b	 => (others => '0'),
-		rden_a	 => i_input_valid,
-		rden_b	 => i_input_valid,
-		wren_a	 => '0',
-		wren_b	 => '0',
-		q_a	 => s_lower_sqrt,
-		q_b	 => s_upper_sqrt
-	);
+    port map (
+      address_a => std_logic_vector(s_index),
+      address_b => std_logic_vector(s_index+1),
+      clock     => i_clock,
+      data_a    => (others => '0'),
+      data_b    => (others => '0'),
+      rden_a    => i_input_valid,
+      rden_b    => i_input_valid,
+      wren_a    => '0',
+      wren_b    => '0',
+      q_a       => s_lower_sqrt,
+      q_b       => s_upper_sqrt
+      );
 
   main_process : process(i_clock, i_reset)
   begin
     if i_reset then
-      s_pos <= (others => '0');
+      s_pos          <= (others => '0');
       o_output_valid <= '0';
     elsif rising_edge(i_clock) then
       if i_input_valid = '1' then
         -- Transfer pos to next cycle
         s_lower_bound <= unsigned(i_input and "1111111110000000");
         s_upper_bound <= unsigned(i_input and "1111111110000000") + "10000000";
-        s_pos <= unsigned(i_input(6 downto 0));
+        s_pos         <= unsigned(i_input(6 downto 0));
       end if;
 
       -- Output is valid on next iteration after input. (We need one iteration for computation.)
@@ -80,10 +81,10 @@ begin
 
   -- Calculate approximate root (at this point it is only dependend on s_upper_sqrt, s_lower_sqrt and s_pos.)
   -- (Can in theory be done in a single statement. Multiple Statements were used for readability and debugging purposes.)
-  s_root_diff <= unsigned(s_upper_sqrt) - unsigned(s_lower_sqrt);
-  s_root_pos <= s_root_diff * s_pos;
-  s_root_pos_rel <= s_root_pos(22 downto 7); -- right shift 7; division by 128
-  o_output <= std_logic_vector(unsigned(s_lower_sqrt) + s_root_pos_rel);
+  s_root_diff    <= unsigned(s_upper_sqrt) - unsigned(s_lower_sqrt);
+  s_root_pos     <= s_root_diff * s_pos;
+  s_root_pos_rel <= s_root_pos(22 downto 7);  -- right shift 7; division by 128
+  o_output       <= std_logic_vector(unsigned(s_lower_sqrt) + s_root_pos_rel);
 
   -- Input is always ready, when output is ready.
   -- Small Problem: Input is ready for one cycle longer than it should be.
