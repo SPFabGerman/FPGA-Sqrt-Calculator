@@ -11,9 +11,12 @@ entity DE2_115_toplevel is
   port(
     i_CLOCK_50 : in std_logic;
 
+    o_LEDG : out std_logic_vector(8 downto 0);
+    o_LEDR : out std_logic_vector(17 downto 0);
+
     -- Switches & Keys
-    i_SW  : in std_logic_vector(17 downto 0);
     i_KEY : in std_logic_vector(3 downto 0);
+    i_SW  : in std_logic_vector(17 downto 0);
 
     -- 7 Segment Displays
     o_HEX0 : out std_logic_vector(6 downto 0);
@@ -32,14 +35,14 @@ architecture rtl of DE2_115_toplevel is
   signal pll_clock  : std_logic;
   signal pll_locked : std_logic;
 
-  signal s_HEX : t_SLV_Array(0 to 7)(6 downto 0);
-  signal r_HEX : t_SLV_Array(0 to 7)(6 downto 0);
-
-
   -- calculation signals and registers
   signal r_sqrt_calc_in  : std_logic_vector(15 downto 0);
   signal s_sqrt_calc_out : std_logic_vector(15 downto 0);
   signal r_sqrt_calc_out : std_logic_vector(15 downto 0);
+
+  -- registers for hex decoder output
+  signal s_HEX : t_SLV_Array(0 to 7)(6 downto 0);
+  signal r_HEX : t_SLV_Array(0 to 7)(6 downto 0);
 
 begin
 
@@ -62,6 +65,8 @@ begin
   o_HEX5 <= r_HEX(5);
   o_HEX6 <= r_HEX(6);
   o_HEX7 <= r_HEX(7);
+
+  o_LEDR <= i_SW;
 
 
   -- Register management
@@ -97,6 +102,12 @@ begin
         o_SevenSegment => s_HEX(i)
         );
   end generate;
+
+  -- Disable extra HEX Displays
+  s_HEX(4) <= "1111111";
+  s_HEX(5) <= "1111111";
+  s_HEX(6) <= "1111111";
+  s_HEX(7) <= "1111111";
 
 end architecture rtl;
 

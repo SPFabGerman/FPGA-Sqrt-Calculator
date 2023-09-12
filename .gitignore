@@ -2,6 +2,8 @@ sim/vunit_out
 sim/__pycache__
 sim/*.bin
 
+*.ppf
+
 syn/*
 !syn/DE2_115_Sqrt.qsf
 !syn/DE2_115_Sqrt.qpf
