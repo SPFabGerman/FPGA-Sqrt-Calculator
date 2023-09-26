@@ -25,21 +25,22 @@ entity sqrt_calc is
       );
 end sqrt_calc;
 
-
 architecture rtl of sqrt_calc is
+  -- Use arrays / vectors for values that need to be saved over multiple cycles
+  -- Index denotes current cycle
 
+  -- Control signals
+  signal s_output_valid : std_logic_vector(3 downto 0);
+
+  -- Signals to save input
   signal s_index : unsigned(8 downto 0);
+  signal s_pos   : t_Unsigned_Array(3 downto 0)(6 downto 0);  -- integer
 
-  signal s_lower_bound : unsigned(15 downto 0);  -- integer (only needed for debugging)  -- vhdl-linter-disable-line unused
-  signal s_upper_bound : unsigned(15 downto 0);  -- integer (only needed for debugging)  -- vhdl-linter-disable-line unused
-  signal s_pos         : unsigned(6 downto 0);   -- integer
-
-  signal s_lower_sqrt : std_logic_vector(15 downto 0);  -- fixed point
-  signal s_upper_sqrt : std_logic_vector(15 downto 0);  -- fixed point
-  signal s_root_diff  : unsigned(15 downto 0);          -- fixed point
-
-  signal s_root_pos     : unsigned(22 downto 0);  -- fixed point (15.8)
-  signal s_root_pos_rel : unsigned(15 downto 0);  -- fixed point
+  -- Signals to calculate output
+  signal s_lower_sqrt : t_SLV_Array(3 downto 1)(15 downto 0);  -- fixed point
+  signal s_upper_sqrt : std_logic_vector(15 downto 0);         -- fixed point
+  signal s_root_diff  : unsigned(15 downto 0);  -- fixed point
+  signal s_root_pos   : unsigned(22 downto 0);  -- fixed point (15.8)
 
 begin
 
@@ -57,37 +58,56 @@ begin
       rden_b    => i_input_valid,
       wren_a    => '0',
       wren_b    => '0',
-      q_a       => s_lower_sqrt,
+      q_a       => s_lower_sqrt(1),
       q_b       => s_upper_sqrt
       );
+
+
 
   main_process : process(i_clock, i_reset)
   begin
     if i_reset then
-      s_pos          <= (others => '0');
-      o_output_valid <= '0';
-    elsif rising_edge(i_clock) then
-      if i_input_valid = '1' then
-        -- Transfer pos to next cycle
-        s_lower_bound <= unsigned(i_input and "1111111110000000");
-        s_upper_bound <= unsigned(i_input and "1111111110000000") + "10000000";
-        s_pos         <= unsigned(i_input(6 downto 0));
-      end if;
 
-      -- Output is valid on next iteration after input. (We need one iteration for computation.)
-      o_output_valid <= i_input_valid;
+      o_output        <= (others => '0');
+      o_output_valid  <= '0';
+      s_lower_sqrt(2) <= (others => '0');
+      s_lower_sqrt(3) <= (others => '0');
+      s_output_valid  <= (others => '0');
+      s_pos           <= (others => (others => '0'));
+      s_root_diff     <= (others => '0');
+      s_root_pos      <= (others => '0');
+
+    elsif rising_edge(i_clock) then
+
+      -- Transfer Values to next cycle
+      transferloop : for i in 1 to 3 loop
+        s_pos(i)          <= s_pos(i-1);
+        s_output_valid(i) <= s_output_valid(i-1);
+      end loop;
+      s_lower_sqrt(2) <= s_lower_sqrt(1);
+      s_lower_sqrt(3) <= s_lower_sqrt(2);
+
+      -- Setup before Lookup (Register input)
+      s_pos(0)          <= unsigned(i_input(6 downto 0));
+      s_output_valid(0) <= i_input_valid;  -- Used to keep track of when output is valid
+
+      -- Cycle 0: Lookup (see above)
+
+      -- Cycle 1: after Lookup
+      s_root_diff <= unsigned(s_upper_sqrt) - unsigned(s_lower_sqrt(1));
+
+      -- Cycle 2
+      s_root_pos <= s_root_diff * s_pos(2);
+
+      -- Cycle 3
+      o_output       <= std_logic_vector(unsigned(s_lower_sqrt(3)) + s_root_pos(22 downto 7));  -- Use (22 downto 7) for right shift by 7 / division by 128
+      o_output_valid <= s_output_valid(3);
+
     end if;
   end process;
 
-  -- Calculate approximate root (at this point it is only dependend on s_upper_sqrt, s_lower_sqrt and s_pos.)
-  -- (Can in theory be done in a single statement. Multiple Statements were used for readability and debugging purposes.)
-  s_root_diff    <= unsigned(s_upper_sqrt) - unsigned(s_lower_sqrt);
-  s_root_pos     <= s_root_diff * s_pos;
-  s_root_pos_rel <= s_root_pos(22 downto 7);  -- right shift 7; division by 128
-  o_output       <= std_logic_vector(unsigned(s_lower_sqrt) + s_root_pos_rel);
-
   -- Input is always ready, when output is ready.
-  -- Small Problem: Input is ready for one cycle longer than it should be.
+  -- Small Problem: Input is ready for longer then it should be.
   -- Inherently unfixable (?) if we want to stream input on each cycle, since we would need to predict the output_ready for the next cycle.
   o_input_ready <= i_output_ready;
 end rtl;

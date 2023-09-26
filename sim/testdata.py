@@ -12,7 +12,8 @@ def generate_ref(num=100, maximum=0xFFFF):
     print(f"using seed {seed}")
     random.seed(seed)
 
-    inputs = [random.randint(1, maximum) for _ in range(num)]
+    inputs = [random.randint(1, maximum) for _ in range(num)] # Check random values to ensure that we deal with timing correctly
+    inputs = inputs + list(range(maximum)) # Comprehensive check over all numbers
 
     print("write input values...")
     with open('input.bin', mode='ab') as f:

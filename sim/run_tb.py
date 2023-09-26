@@ -4,7 +4,7 @@ from vunit import VUnit
 
 import testdata
 
-testdata.generate_ref(num=1000)
+testdata.generate_ref()
 
 vu = VUnit.from_argv()
 vu.add_osvvm()

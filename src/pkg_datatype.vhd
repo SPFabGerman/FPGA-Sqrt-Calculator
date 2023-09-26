@@ -16,6 +16,9 @@ package pkg_datatype is
   type t_SLV_3DArray
     is array(natural range <>, natural range <>, natural range <>)
     of std_logic_vector;
+  type t_Unsigned_Array
+    is array(natural range <>)
+    of unsigned;
 
   function fu_CalcWidth(N : natural) return natural;
 

@@ -12,6 +12,7 @@ def gettablebounds(x):
     upperbound = lowerbound+stepsize
     return (lowerbound, upperbound)
 
+# Equals the result of the Table lookup on the chip
 def gettableroots(x):
     lb, ub = gettablebounds(x)
     # We need to use tofixedpoint here, otherwise the result may be rounded (upwards?) in later calculation
@@ -22,4 +23,4 @@ def tableroot(x):
     lb, ub = gettablebounds(x)
     lr, ur = gettableroots(x) # This should be the result of the M9K Memory Block
     relpos = (x-lb) / stepsize
-    return lr + (ur-lr)*relpos
+    return tofixedpoint(lr + (ur-lr)*relpos)
